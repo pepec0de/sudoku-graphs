@@ -135,3 +135,6 @@ app.*.map.json
 *.srt
 *.ssa
 *.ass
+Sets Search/make.txt
+Sets Search/out.txt
+Sets Search/search
