@@ -5,7 +5,7 @@ INCDIR := include
 BUILDDIR := obj
 OUTPUTDIR := bin
 TARGET := $(OUTPUTDIR)/app
-CFLAGS := -std=c2x -Wall -I $(INCDIR) -Werror -pedantic
+CFLAGS := -std=c2x -Wall -I $(INCDIR) -Werror -pedantic -g -O0 -fsanitize=address -fsanitize=undefined
 MAIN := main.c
 
 all: $(TARGET)

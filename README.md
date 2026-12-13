@@ -169,3 +169,64 @@ function backtrack(u, v, adjacency, degrees, required_degrees):
 
     return count
 ```
+
+* Graph representation. Building algorithm:
+
+```
+Given N (eg is N=3), sudoku_grid and adjacency matrix with graph
+
+Define:
+
+struct graph_t {
+    int label
+    graph_t** adjacent
+}
+
+graph_t** sets = buildGraph(adjMatrix)
+
+
+function buildGraph(adjMatrix) {
+    graph_t** graph
+
+    # store data by node: has been visited, pointer
+    bool visited[N*N] = [false, false ... false]
+    graph_t* nodes[N*N] = [null, null ... null]
+
+    for onePos in getPositions(1, sudoku_grid):
+        # eg getPositions(1) would sortedly give (for N=3): [0, 3, 8]
+        
+        if visited[onePos]:
+            continue
+        
+        graph_t one(1, null)
+        nodes[onePos] = one
+
+        visitNode(one, onePos, nodes, visited)
+
+        graph.add(one)
+    
+    return graph
+}
+
+funcion visitNode(currNode, pos, nodes, visited) {
+    if visited[pos]
+        return
+        
+    visited[pos] = true
+
+    # sorted results based on adjacentLabels
+    adjacentPos, adjacentLabels = getAdjacentPositions(currNode, pos)
+    
+    for adjPos, adjLabel in adjacentPos, adjacentLabels {
+        if visited[adjPos] {
+            if not currNode in nodes[adjPos]->adjacent                    
+                currNode->adjacent.add(nodes[adjPos])
+        } else if not visited[adjPos] {
+            graph_t adjNode(adjLabel, null)
+            currNode->adjacent.add(adjNode)
+            visitNode(adjNode, adjPos, nodes, visited)
+        }
+    }
+}
+
+```

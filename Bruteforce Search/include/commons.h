@@ -35,4 +35,7 @@ void clean(sudoku_t g);
 void printSudoku(sudoku_t g);
 void bubble_sort(uint8_t* arr, uint8_t n, uint8_t* idxs);
 
+void* xmalloc(size_t size);
+void check_ptr(void* ptr);
+
 #endif
