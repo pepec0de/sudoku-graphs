@@ -77,7 +77,7 @@ def plot_graphs_from_file(nombre_fichero):
                 matriz[fila] = list(map(int, valores))
 
             matrices_todos.append(matriz)
-            plot_graph(f"N{int(math.sqrt(n))}_unique_{cont+1}", "plots/", etiquetas, matriz)
+            plot_graph(f"N{int(math.sqrt(n))}_unique_{cont+1}.dot", "plots/", etiquetas, matriz)
             cont += 1
             
             i += n  # Saltar a la próxima sección
@@ -86,6 +86,9 @@ def plot_graphs_from_file(nombre_fichero):
 
     return etiquetas, matrices_todos
 
+def plot_graph_from_mat(n, k, etiquetas, matriz):
+    plot_graph(f"N{n}_unique_{k}.dot", "plots/", etiquetas, matriz)
+
 """
 etiquetas, matrices_todos = read_graphs("n4_63_sols_unicas_10k_soluciones_con_hashCode.dat")
 
@@ -93,4 +96,6 @@ print(etiquetas)
 print(len(matrices_todos))
 """
 
-plot_graphs_from_file("n3.dat")
+plot_graphs_from_file("results/n3_eq.dat")
+
+#plot_graph_from_mat(2, 0, [1, 2, 2, 1], [[0, 1, 0, 0], [1, 0, 0, 0], [0, 0, 0, 1], [0, 0, 1, 0]])
