@@ -644,8 +644,6 @@ void visitNode(graph_node_t* current_node,
     adjm_t adjacency_matrix,
     uint8_t labels[GRAPH_ORDER]) {
 
-        printf("visited pos,label = %d, %d\n", pos, labels[pos]);
-
         if (visited[pos])
             return;
 
@@ -719,5 +717,8 @@ uint8_t* getAdjacentNodes(graph_node_t* current_node,
     for (uint8_t i = 0; i < length; ++i) {
         adjacent_positions[i] = adjacent_positions[sorted_idx[i]];
     }
+
+    free(sorted_idx);
+
     return adjacent_labels;
 }
