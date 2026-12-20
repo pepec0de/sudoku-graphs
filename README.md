@@ -13,6 +13,9 @@ Graph structures based on sudoku's concepts.
 * ~~Add in GraphSet struct k_bits vector to optimize algorithm~~.
 * Code hashCode func to check isomorphism between graphs.
   * Improve compareEqualSet (isomorphism) function.
+* Remove defines (make everything dynamic).
+* Join Bruteforce Search and Sets Search folder.
+* Code test functions.
 
 ## List of ideas
 
