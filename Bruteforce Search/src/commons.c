@@ -74,19 +74,3 @@ void bubble_sort(uint8_t* arr, uint8_t n, uint8_t* idxs) {
             break;
     }
 }
-
-void* xmalloc(size_t size) {
-    void* p = malloc(size);
-    if (p == NULL && size != 0) {
-        perror("malloc");
-        exit(EXIT_FAILURE);
-    }
-    return p;
-}
-
-void check_ptr(void* ptr) {
-    if (ptr == NULL) {
-        fprintf(stderr, "Error: Memory allocation failed.\n");
-        exit(EXIT_FAILURE);
-    }
-}
