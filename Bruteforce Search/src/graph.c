@@ -1,30 +1,30 @@
 #include <graph.h>
 
-GraphSet* initGraph(sudoku_t sudoku) {
-    GraphSet* graph_set = malloc(sizeof(GraphSet));
+AdjSet_t* initGraph(sudoku_t sudoku) {
+    AdjSet_t* adj_set = malloc(sizeof(AdjSet_t));
 
-    memcpy(graph_set->sudoku, sudoku, sizeof(sudoku_t));
+    memcpy(adj_set->sudoku, sudoku, sizeof(sudoku_t));
 
-    graph_set->n_solutions = 0;
+    adj_set->n_solutions = 0;
 
-    graph_set->solutions_size = 10000; // def = 10000
-    graph_set->solutions = malloc(graph_set->solutions_size * sizeof(adjm_t));
+    adj_set->solutions_size = 10000; // def = 10000
+    adj_set->solutions = malloc(adj_set->solutions_size * sizeof(adjm_t));
     
     for (uint8_t c = 0; c < GRAPH_ORDER; ++c) {
         // valueOfCell method
         uint8_t i = c / N, j = c % N;
-        graph_set->labels[c] = sudoku[i][j];
+        adj_set->labels[c] = sudoku[i][j];
     }
 
     uint8_t k_bits;
     for (uint8_t c = 0; c < GRAPH_ORDER - 1; ++c) {
         k_bits = 0;
         for (int j = c+1; j < GRAPH_ORDER; ++j)
-            if (graph_set->labels[c] != graph_set->labels[j]) ++k_bits;
-        graph_set->k_bits_vct[c] = k_bits;
+            if (adj_set->labels[c] != adj_set->labels[j]) ++k_bits;
+        adj_set->k_bits_vct[c] = k_bits;
     }
 
-    return graph_set;
+    return adj_set;
 }
 
 void cleanAdjm(adjm_t a1) {
@@ -33,9 +33,9 @@ void cleanAdjm(adjm_t a1) {
             a1[i][j] = 0;
 }
 
-void searchGraphs(adjm_t graph, GraphSet* graph_set, uint8_t start, bool verbose) {
+void searchGraphs(adjm_t graph, AdjSet_t* adj_set, uint8_t start, bool verbose) {
     // Temporal
-    if (graph_set->n_solutions == graph_set->solutions_size) return;
+    if (adj_set->n_solutions == adj_set->solutions_size) return;
 
     // Casos base:
     /***
@@ -52,7 +52,7 @@ void searchGraphs(adjm_t graph, GraphSet* graph_set, uint8_t start, bool verbose
         for (uint8_t j = 0; j < GRAPH_ORDER; ++j) {
             if (graph[i][j]) ++n_ones;
         }
-        if (n_ones > graph_set->labels[i])
+        if (n_ones > adj_set->labels[i])
             // El nodo actual tiene mas aristas que las que debe tener -> descartado
             return;
     }
@@ -66,7 +66,7 @@ void searchGraphs(adjm_t graph, GraphSet* graph_set, uint8_t start, bool verbose
         }
 
         // Comprobacion grafo incompleto
-        if (graph_set->labels[i] != n_ones) {
+        if (adj_set->labels[i] != n_ones) {
             grafoCompleto = false;
             break;
         }
@@ -84,11 +84,11 @@ void searchGraphs(adjm_t graph, GraphSet* graph_set, uint8_t start, bool verbose
 
         // Comprobacion de grafo invalido
         // Si el nodo actual tiene mas aristas que su etiqueta -> se descarta
-        if (n_ones > graph_set->labels[i])
+        if (n_ones > adj_set->labels[i])
             return;
 
         // Comprobacion grafo incompleto
-        if (n_ones != graph_set->labels[i]) {
+        if (n_ones != adj_set->labels[i]) {
             grafoCompleto = false;
             break;
         }
@@ -97,15 +97,15 @@ void searchGraphs(adjm_t graph, GraphSet* graph_set, uint8_t start, bool verbose
 
     if (grafoCompleto) {
         if (verbose) {
-            if (N == 3 || (N > 3 && graph_set->n_solutions % 1000 == 0))
-                printf("[VERBOSE] GRAPH %d\n", graph_set->n_solutions);
-            if (N == 3) printGraph(graph, graph_set);
+            if (N == 3 || (N > 3 && adj_set->n_solutions % 1000 == 0))
+                printf("[VERBOSE] GRAPH %d\n", adj_set->n_solutions);
+            if (N == 3) printGraph(graph, adj_set);
         }
 
-        memcpy(graph_set->solutions[graph_set->n_solutions++], graph, sizeof(adjm_t));
+        memcpy(adj_set->solutions[adj_set->n_solutions++], graph, sizeof(adjm_t));
         
         // TODO: Aumentar capacidad conjunto de soluciones -> usar realloc
-        if (graph_set->n_solutions == graph_set->solutions_size) {
+        if (adj_set->n_solutions == adj_set->solutions_size) {
             //exit(9); // temporal
             return;
         }
@@ -133,7 +133,7 @@ void searchGraphs(adjm_t graph, GraphSet* graph_set, uint8_t start, bool verbose
 
     n_ones = 0;
     while (n_ones == 0) {
-        n_ones = graph_set->labels[start];
+        n_ones = adj_set->labels[start];
         for (uint8_t j = 0; j < start; ++j) {
             if (n_ones == 0)
                 break;
@@ -149,7 +149,7 @@ void searchGraphs(adjm_t graph, GraphSet* graph_set, uint8_t start, bool verbose
         }
     }
 
-    uint8_t k_bits = graph_set->k_bits_vct[start];
+    uint8_t k_bits = adj_set->k_bits_vct[start];
 
     // nCr(k_bits, n_ones) Must happen k_bits >= n_ones
     if (n_ones > k_bits)
@@ -159,18 +159,18 @@ void searchGraphs(adjm_t graph, GraphSet* graph_set, uint8_t start, bool verbose
     for (int_seq_t j = 0; j < bin_seqs->n; ++j) {
         adjm_t cGraph;
         memcpy(cGraph, graph, sizeof(adjm_t));
-        apply_binary_seq(cGraph, graph_set, bin_seqs->table[j], start);
+        apply_binary_seq(cGraph, adj_set, bin_seqs->table[j], start);
         // Caso recursivo
-        searchGraphs(cGraph, graph_set, start+1, verbose);
+        searchGraphs(cGraph, adj_set, start+1, verbose);
     }
     free_BinSeqs(bin_seqs);
 
 }
 
-void apply_binary_seq(adjm_t graph, GraphSet* graph_set, bool* bin_seq, uint8_t idx) {
+void apply_binary_seq(adjm_t graph, AdjSet_t* adj_set, bool* bin_seq, uint8_t idx) {
     uint8_t i_seq = 0;
     for (uint8_t j = idx + 1; j < GRAPH_ORDER; ++j)
-        if (graph_set->labels[idx] != graph_set->labels[j])
+        if (adj_set->labels[idx] != adj_set->labels[j])
             set(graph, idx, j, bin_seq[i_seq++]);
 }
 
@@ -179,11 +179,11 @@ void set(adjm_t graph, uint8_t i, uint8_t j, bool x) {
     graph[j][i] = x;
 }
 
-void printGraph(adjm_t graph, GraphSet* graph_set) {
+void printGraph(adjm_t graph, AdjSet_t* adj_set) {
     // Cabecera con los valores
     printf("         ");
     for (int i = 0; i < GRAPH_ORDER; i++) {
-        printf("%d,", graph_set->labels[i]);
+        printf("%d,", adj_set->labels[i]);
     }
     printf("\n         ");
     for (int i = 0; i < GRAPH_ORDER; i++) {
@@ -193,9 +193,9 @@ void printGraph(adjm_t graph, GraphSet* graph_set) {
 
     // Filas del grafo
     for (int i = 0; i < GRAPH_ORDER; ++i) {
-        printf("(%d), %d : ", graph_set->labels[i], (i + 1) % 10);
+        printf("(%d), %d : ", adj_set->labels[i], (i + 1) % 10);
         for (int j = 0; j < GRAPH_ORDER; ++j) {
-            if (graph[i][j] || i == j || graph_set->labels[i] == graph_set->labels[j]) {
+            if (graph[i][j] || i == j || adj_set->labels[i] == adj_set->labels[j]) {
                 printf("%d ", graph[i][j]);
             } else {
                 printf("  ");
@@ -207,20 +207,20 @@ void printGraph(adjm_t graph, GraphSet* graph_set) {
     printf("\n");
 }
 
-void printJson(GraphSet* graph_set) {
+void printJson(AdjSet_t* adj_set) {
     printf("{\n");
     printf("\t\"N\": %d,\n", N);
     printf("\t\"labels\": [");
     for (int i = 0; i < GRAPH_ORDER; ++i) {
-        printf("%d", graph_set->labels[i]);
+        printf("%d", adj_set->labels[i]);
         if (i < GRAPH_ORDER - 1)
             printf(", ");
     }
     printf("],\n");
     printf("\t\"graphs\": [\n");
-    for (int_set_t i = 0; i < graph_set->n_solutions; ++i) {
-        printGraphJson(graph_set->solutions[i], graph_set, i);
-        if (i < graph_set->n_solutions - 1)
+    for (int_set_t i = 0; i < adj_set->n_solutions; ++i) {
+        printGraphJson(adj_set->solutions[i], adj_set, i);
+        if (i < adj_set->n_solutions - 1)
             printf(",\n");
         else
             printf("\n");
@@ -229,7 +229,7 @@ void printJson(GraphSet* graph_set) {
     printf("}\n");
 }
 
-void printGraphJson(adjm_t graph, GraphSet* graph_set, int_set_t idx) {
+void printGraphJson(adjm_t graph, AdjSet_t* adj_set, int_set_t idx) {
     /*
     {
         "id": "g0",
@@ -268,19 +268,19 @@ reduce the search tree at the top.
 Concept: nCr(n, k to 1) is much lower than nCr(n, k to n).
 */
 
-void search_ordered_fill(GraphSet* graph_set, bool verbose) {
+void search_ordered_fill(AdjSet_t* adj_set, bool verbose) {
     adjm_t zero;
     cleanAdjm(zero);
 
     uint8_t* sorted_idxs = malloc((GRAPH_ORDER-1) * sizeof(uint8_t));
     uint8_t* arr = malloc((GRAPH_ORDER-1) * sizeof(uint8_t));
-    memcpy(arr, graph_set->labels, (GRAPH_ORDER-1) * sizeof(uint8_t));
+    memcpy(arr, adj_set->labels, (GRAPH_ORDER-1) * sizeof(uint8_t));
     bubble_sort(arr, (GRAPH_ORDER-1), sorted_idxs);
     free(arr);
 
-    __search_ordered_fill(zero, graph_set, sorted_idxs, 0, verbose);
+    __search_ordered_fill(zero, adj_set, sorted_idxs, 0, verbose);
 }
 
-void __search_ordered_fill(adjm_t graph, GraphSet* graph_set, uint8_t* sorted_idxs, uint8_t idx, bool verbose) {
+void __search_ordered_fill(adjm_t graph, AdjSet_t* adj_set, uint8_t* sorted_idxs, uint8_t idx, bool verbose) {
 
 }

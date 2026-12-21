@@ -13,17 +13,17 @@ typedef struct {
     uint8_t labels[GRAPH_ORDER];
     uint8_t k_bits_vct[GRAPH_ORDER-1];
     // Se omite el ultimo nodo -> no tiene nada a su izquierda
-} GraphSet;
+} AdjSet_t;
 
-GraphSet* initGraph(sudoku_t sudoku);
-void searchGraphs(adjm_t graph, GraphSet* graph_set, uint8_t start, bool verbose);
-void search_ordered_fill(GraphSet* graph_set, bool verbose);
-void __search_ordered_fill(adjm_t graph, GraphSet* graph_set, uint8_t* sorted_idxs, uint8_t idx, bool verbose);
-void apply_binary_seq(adjm_t graph, GraphSet* graph_set, bool* bin_seq, uint8_t idx);
+AdjSet_t* initGraph(sudoku_t sudoku);
+void searchGraphs(adjm_t graph, AdjSet_t* adj_set, uint8_t start, bool verbose);
+void search_ordered_fill(AdjSet_t* adj_set, bool verbose);
+void __search_ordered_fill(adjm_t graph, AdjSet_t* adj_set, uint8_t* sorted_idxs, uint8_t idx, bool verbose);
+void apply_binary_seq(adjm_t graph, AdjSet_t* adj_set, bool* bin_seq, uint8_t idx);
 void set(adjm_t graph, uint8_t i, uint8_t j, bool x);
-void printGraph(adjm_t graph, GraphSet* graph_data);
+void printGraph(adjm_t graph, AdjSet_t* graph_data);
 void cleanAdjm(adjm_t a1);
-void printJson(GraphSet* graph_set);
-void printGraphJson(adjm_t graph, GraphSet* graph_set, int_set_t idx);
+void printJson(AdjSet_t* adj_set);
+void printGraphJson(adjm_t graph, AdjSet_t* adj_set, int_set_t idx);
 
 #endif

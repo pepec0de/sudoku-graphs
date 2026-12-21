@@ -7,10 +7,10 @@ Graph structures based on sudoku's concepts.
 * ~~Code memory reallocation for solutions vector (SudokuSet)~~.
 * ~~Change the arguments to pass by reference when necessary (optimization in runtime)~~.
 * ~~Implement graph search algorithm~~.
-* ~~Add in GraphSet labels vector to remove valueOfCell function~~.
+* ~~Add in AdjSet_t labels vector to remove valueOfCell function~~.
 * ~~Implement sub-algo for binary sequences generation~~.
 * ~~Add code for graphical plots of graphs using GraphViz lib (Python script)~~.
-* ~~Add in GraphSet struct k_bits vector to optimize algorithm~~.
+* ~~Add in AdjSet_t struct k_bits vector to optimize algorithm~~.
 * Code hashCode func to check isomorphism between graphs.
   * Improve compareEqualSet (isomorphism) function.
 * Remove defines (make everything dynamic).
