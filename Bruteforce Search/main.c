@@ -1,16 +1,17 @@
 #include <sudokugen.h>
 #include <graph.h>
 #include <bitfield.h>
+#include <isomorphism.h>
+#include <graph_t.h>
 
-int sudoku_gen_graph_search() {
-    bool verbose = false;
+
+int generate_sudoku(sudoku_t sudoku, bool verbose) {
     if (verbose) 
         printf("N = %d\nNS = %d\n", N, NS);
 
     SudokuSet* solutions_set;
     solutions_set = malloc(sizeof(SudokuSet));
-    sudoku_t base;
-    clean(base);
+    clean(sudoku);
 
     solutions_set->size = 300;
     solutions_set->solutions = malloc(solutions_set->size * sizeof(sudoku_t));
@@ -18,40 +19,64 @@ int sudoku_gen_graph_search() {
     uint16_t* sol_cont = malloc(sizeof(uint16_t));
     *(sol_cont) = 0;
 
-    findSolutions(base, solutions_set, sol_cont, verbose);
+    findSolutions(sudoku, solutions_set, sol_cont, verbose);
 
     printf("N SUDOKUS = %d\n\n", *sol_cont);
     
-    memcpy(base, solutions_set->solutions[0], sizeof(sudoku_t));
+    memcpy(sudoku, solutions_set->solutions[0], sizeof(sudoku_t));
 
     free(solutions_set->solutions);
     free(sol_cont);
     free(solutions_set);
 
-    GraphSet* graph_set = initGraph(base);
+    return 0;
+}
+
+AdjSet_t* graph_search(bool verbose) {
+    sudoku_t sudoku0;
+
+    generate_sudoku(sudoku0, verbose);
+
+    AdjSet_t* adj_set = initGraph(sudoku0);
     adjm_t adjm;
 
     cleanAdjm(adjm);
-    printSudoku(base);
-    printGraph(adjm, graph_set);
+    printSudoku(sudoku0);
+    printGraph(adjm, adj_set);
 
-    searchGraphs(adjm, graph_set, 0, verbose);
+    searchGraphs(adjm, adj_set, 0, verbose);
 
-    printf("\n\nN GRAPHS = %d\n\n", graph_set->n_solutions);
+    printf("\n\nN GRAPHS = %d\n\n", adj_set->n_solutions);
 
     printf("##########################################\n\nCOMPARE\n\n");
-    //printf("N UNIQUES = %d\n\n", compareSet(graph_set));
+    printf("N UNIQUES = %d\n\n", compareSet(adj_set));
 
 
-    int_set_t uniques = compareEqualSet(graph_set);
+    int_set_t uniques = compareEqualSet(adj_set);
 
     printf("\n\nN UNIQUE GRAPHS!!!! = %d\n\n", uniques);
 
-    printJson(graph_set);
+    //printJson(adj_set);
 
-    free(graph_set->solutions);
-    free(graph_set);
+    return adj_set;
+}
 
+void test_build_graph() {
+    AdjSet_t* adj_set = graph_search(false);
+
+    printGraph(adj_set->solutions[2], adj_set);
+    graph_t* graph = buildGraph(adj_set->solutions[2], adj_set->labels);
+    printf("Finish building graph\n");
+    printGraphTest(graph);
+    freeGraph(graph);
+    graph = NULL;
+
+    free(adj_set->solutions);
+    free(adj_set);
+}
+
+int main() {
+    test_build_graph();
     return 0;
 }
 
@@ -64,27 +89,27 @@ int defined_sudoku_graph_search() {
     sudoku_t sudoku = {{3,3,3}, {2,2,2}, {1,1,1}};
     //sudoku_t sudoku4 = {{4,4,4,4}, {3,3,3,3}, {2,2,2,2}, {1,1,1,1}};
 
-    GraphSet* graph_set = initGraph(sudoku);
+    AdjSet_t* adj_set = initGraph(sudoku);
     adjm_t adjm;
 
     cleanAdjm(adjm);
     printSudoku(sudoku);
-    printGraph(adjm, graph_set);
+    printGraph(adjm, adj_set);
 
-    searchGraphs(adjm, graph_set, 0, verbose);
+    searchGraphs(adjm, adj_set, 0, verbose);
 
-    printf("\n\nN GRAPHS = %d\n\n", graph_set->n_solutions);
+    printf("\n\nN GRAPHS = %d\n\n", adj_set->n_solutions);
 
     printf("##########################################\n\nCOMPARE\n\n");
-    //printf("N UNIQUES = %d\n\n", compareSet(graph_set));
+    //printf("N UNIQUES = %d\n\n", compareSet(adj_set));
 
 
-    int_set_t uniques = compareEqualSet(graph_set);
+    int_set_t uniques = compareEqualSet(adj_set);
 
     printf("\n\nN UNIQUE GRAPHS!!!! = %d\n\n", uniques);
 
-    free(graph_set->solutions);
-    free(graph_set);
+    free(adj_set->solutions);
+    free(adj_set);
 
     return 0;
 }
@@ -108,66 +133,4 @@ int test_binseqs() {
 
     free_BinSeqs(bin_seqs);
     return 0;
-}
-
-void test_build_graph() {
-    bool verbose = false;
-    if (verbose) 
-        printf("N = %d\nNS = %d\n", N, NS);
-
-    SudokuSet* solutions_set;
-    solutions_set = malloc(sizeof(SudokuSet));
-    sudoku_t base;
-    clean(base);
-
-    solutions_set->size = 300;
-    solutions_set->solutions = malloc(solutions_set->size * sizeof(sudoku_t));
-    
-    uint16_t* sol_cont = malloc(sizeof(uint16_t));
-    *(sol_cont) = 0;
-
-    findSolutions(base, solutions_set, sol_cont, verbose);
-
-    printf("N SUDOKUS = %d\n\n", *sol_cont);
-    
-    memcpy(base, solutions_set->solutions[0], sizeof(sudoku_t));
-
-    free(solutions_set->solutions);
-    free(sol_cont);
-    free(solutions_set);
-
-    GraphSet* graph_set = initGraph(base);
-    adjm_t adjm;
-
-    cleanAdjm(adjm);
-    printSudoku(base);
-    printGraph(adjm, graph_set);
-
-    searchGraphs(adjm, graph_set, 0, verbose);
-
-    printf("\n\nN GRAPHS = %d\n\n", graph_set->n_solutions);
-
-    printf("##########################################\n\nCOMPARE\n\n");
-    //printf("N UNIQUES = %d\n\n", compareSet(graph_set));
-
-
-    int_set_t uniques = compareEqualSet(graph_set);
-
-    printf("\n\nN UNIQUE GRAPHS!!!! = %d\n\n", uniques);
-
-    graph_t* graph = buildGraph(graph_set->solutions[0], graph_set->labels);
-    printf("Finish building graph\n");
-    printGraphTest(graph);
-    freeGraph(graph);
-
-    free(graph_set->solutions);
-    free(graph_set);
-
-}
-
-int main() {
-    //return defined_sudoku_graph_search();
-    //return sudoku_gen_graph_search();
-
-    test_build_graph();
 }
