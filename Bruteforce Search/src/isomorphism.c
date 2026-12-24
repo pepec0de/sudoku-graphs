@@ -64,11 +64,7 @@ int_set_t compareEqualSet(AdjSet_t* adj_set) {
             
             if (areEqualGraph(adj_set, i, j)) {
                 printf("NOT UNIQUES (areEqualGraph) %d == %d, hashCodes: %ld == %ld\n", i, j, hashCode(adj_set, i), hashCode(adj_set, j));
-            //hash_i = hashCode(adj_set, i);
-            //hash_j = hashCode(adj_set, j); 
-            //if (hash_i == hash_j) {
                 is_unique = false;
-                //printf("NOT UNIQUES (hashCodes) %d == %d\n", hash_i, hash_j);
                 break;
             }
         }
@@ -83,10 +79,21 @@ int_set_t compareEqualSet(AdjSet_t* adj_set) {
 }
 
 void take_mat_at(uint8_t curr_etiqueta, AdjSet_t* adj_set, uint8_t matriz[N][N], adjm_t a1) {
+    // Initialize matriz with -1
     for (uint8_t i = 0; i < N; ++i)
             for (uint8_t j = 0; j < N; ++j)
                 matriz[i][j] = -1;
 
+    /*
+        Input example: (N=3) take_mat_at(2, adj_set, mat, adj_matrix)
+
+        Output example: mat =
+        {
+            1st 2 -> {3, 3, -1},
+            2nd 2 -> {3, 3, -1},
+            3rd 2 -> {3, 3, -1}
+        }
+    */
     uint8_t c1 = 0;
     for (uint8_t i = 0; i < GRAPH_ORDER; ++i) {
         if (adj_set->labels[i] == curr_etiqueta) {
@@ -106,6 +113,7 @@ void take_mat_at(uint8_t curr_etiqueta, AdjSet_t* adj_set, uint8_t matriz[N][N],
     }
 }
 
+// Auxiliary function of areEqualGraph to check if two edges are equal
 bool areEqualEdges(uint8_t m1[N][N], uint8_t m2[N][N]) {
     
     bool found;

@@ -93,71 +93,34 @@ graph_t* buildGraph(adjm_t adjacency_matrix, uint8_t labels[GRAPH_ORDER]) {
         visited[i] = false;
     // Nodos que va a tener el grafo 
     graph_node_t** nodes = malloc(GRAPH_ORDER * sizeof(graph_node_t*));
-    if (!nodes)
-        return NULL;
-    uint8_t nodes_length = 0;
     for (uint8_t i = 0; i < GRAPH_ORDER; ++i) {
         nodes[i] = malloc(sizeof(graph_node_t));
-        if (nodes[i] == NULL)
-            return NULL;
         nodes[i]->label = labels[i];
         nodes[i]->adjacent_list = NULL;
     }
     // Lista de longitudes de listas de adyacencia para cada nodo
     uint8_t* adjacent_list_lengths = malloc(GRAPH_ORDER * sizeof(uint8_t));
-    if (adjacent_list_lengths == NULL)
-        return NULL;
     for (uint8_t i = 0; i < GRAPH_ORDER; ++i)
         adjacent_list_lengths[i] = 0;
 
-    uint8_t* oneNodePositions = getLabelNodePositions(1, labels);
-    for (uint8_t i = 0; i < N; ++i) {
-        uint8_t one_pos = oneNodePositions[i];
+    for (uint8_t node_pos = 0; node_pos < GRAPH_ORDER; ++node_pos) {
         
-        if (visited[one_pos])
+        if (visited[node_pos])
             continue;
         
-        graph_node_t* one = nodes[nodes_length++];
-        one->label = 1;
-        visitNode(one, one_pos, nodes, visited, adjacent_list_lengths, adjacency_matrix, labels);
+        graph_node_t* root_node = nodes[node_pos];
+        visitNode(root_node, node_pos, nodes, visited, adjacent_list_lengths, adjacency_matrix, labels);
 
-        graph->root_nodes[graph->n_roots++] = one;
+        graph->root_nodes[graph->n_roots++] = root_node;
     }
 
     free(visited);
     graph->nodes = nodes;
     free(adjacent_list_lengths);
-    free(oneNodePositions);
     
     return graph;
 }
 
-uint8_t* getLabelNodePositions(uint8_t label, uint8_t labels[GRAPH_ORDER]) {
-    // TODO: Implement this function to return the positions of nodes with the given label in the sudoku grid.
-    /*
-     * You need to fill in the logic to find the positions of nodes with the specified label in the
-     * sudoku grid and return them as an array of uint8_t
-     */
-
-    uint8_t* positions = malloc(N * sizeof(uint8_t));
-    uint8_t length = 0;
-
-    for (uint8_t i = 0; i < GRAPH_ORDER; ++i) {
-        if (labels[i] == label) {
-            if (length > N)
-                printf("ERROR: More positions found than expected for label %d\n", label);
-            positions[length++] = i;
-        }
-    }
-
-    // por logica el resultado siempre es sorted (i is in ascending order)
-
-    /* esto se puede hacer mas eficiente creando un array NxN 
-    * y guardando las posiciones de cada etiqueta
-    */
-
-    return positions;
-}
 
 void visitNode(graph_node_t* current_node,
     uint8_t pos,
@@ -171,18 +134,17 @@ void visitNode(graph_node_t* current_node,
             return;
 
         visited[pos] = true;
+        printf("Visiting node at position %d with label %d\n", pos, current_node->label);
         if (current_node->adjacent_list == NULL) {
             current_node->adjacent_list = malloc(current_node->label * sizeof(graph_node_t*));
-            if (current_node->adjacent_list == NULL)
-                return;
         }
-        uint8_t length = current_node->label;
-        uint8_t* adjacent_positions = malloc(length * sizeof(uint8_t));
+        uint8_t current_label = current_node->label;
+        uint8_t* adjacent_positions = malloc(current_label * sizeof(uint8_t));
         if (adjacent_positions == NULL)
             return;
         uint8_t* adjacent_labels = getAdjacentNodes(current_node, pos, adjacency_matrix, adjacent_positions, labels);
 
-        for (uint8_t i = 0; i < length; ++i) {
+        for (uint8_t i = 0; i < current_label; ++i) {
             uint8_t adj_pos = adjacent_positions[i];
             if (visited[adj_pos]) {
                 // if not current_node in nodes[adj_pos]->adjacent_list, add it
@@ -199,7 +161,6 @@ void visitNode(graph_node_t* current_node,
                 }
             } else {
                 graph_node_t* adj_node = nodes[adj_pos];
-                adj_node->label = adjacent_labels[i];
                 
                 current_node->adjacent_list[adjacent_list_lengths[pos]++] = adj_node;
                 visitNode(adj_node, adj_pos, nodes, visited, 
