@@ -139,10 +139,7 @@ void visitNode(graph_node_t* current_node,
             current_node->adjacent_list = malloc(current_node->label * sizeof(graph_node_t*));
         }
         uint8_t current_label = current_node->label;
-        uint8_t* adjacent_positions = malloc(current_label * sizeof(uint8_t));
-        if (adjacent_positions == NULL)
-            return;
-        uint8_t* adjacent_labels = getAdjacentNodes(current_node, pos, adjacency_matrix, adjacent_positions, labels);
+        uint8_t* adjacent_positions = getAdjacentNodesPos(current_node, pos, adjacency_matrix, labels);
 
         for (uint8_t i = 0; i < current_label; ++i) {
             uint8_t adj_pos = adjacent_positions[i];
@@ -169,16 +166,15 @@ void visitNode(graph_node_t* current_node,
         }
 
         free(adjacent_positions);
-        free(adjacent_labels);
     }
 
-uint8_t* getAdjacentNodes(graph_node_t* current_node,
+uint8_t* getAdjacentNodesPos(graph_node_t* current_node,
     uint8_t pos,
     adjm_t adjacency_matrix,
-    uint8_t* adjacent_positions,
     uint8_t labels[GRAPH_ORDER]) {
 
     uint8_t* adjacent_labels = malloc(current_node->label * sizeof(uint8_t));
+    uint8_t* adjacent_positions = malloc(current_node->label * sizeof(uint8_t));
     uint8_t length = 0;
 
     for (uint8_t i = 0; i < GRAPH_ORDER; ++i) {
@@ -193,16 +189,13 @@ uint8_t* getAdjacentNodes(graph_node_t* current_node,
     }
 
     uint8_t* sorted_idx = malloc(length * sizeof(uint8_t));
-    if (sorted_idx == NULL) {
-        free(adjacent_labels);
-        return NULL;
-    }
     bubble_sort(adjacent_labels, length, sorted_idx); // Sort the adjacent labels for consistency
     for (uint8_t i = 0; i < length; ++i) {
         adjacent_positions[i] = adjacent_positions[sorted_idx[i]];
     }
 
     free(sorted_idx);
+    free(adjacent_labels);
 
-    return adjacent_labels;
+    return adjacent_positions;
 }
