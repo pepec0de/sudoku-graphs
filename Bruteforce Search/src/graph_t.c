@@ -134,21 +134,23 @@ void visitNode(graph_node_t* current_node,
             return;
 
         visited[pos] = true;
-        printf("Visiting node at position %d with label %d\n", pos, current_node->label);
+        //printf("Visiting node at position %d with label %d\n", pos, current_node->label);
         if (current_node->adjacent_list == NULL) {
             current_node->adjacent_list = malloc(current_node->label * sizeof(graph_node_t*));
+            for (uint8_t i = 0; i < current_node->label; ++i)
+                current_node->adjacent_list[i] = NULL;
         }
-        uint8_t current_label = current_node->label;
-        uint8_t* adjacent_positions = getAdjacentNodesPos(current_node, pos, adjacency_matrix, labels);
+        uint8_t* adjacent_positions = getAdjacentNodes(current_node, pos, adjacency_matrix, labels);
 
-        for (uint8_t i = 0; i < current_label; ++i) {
+        for (uint8_t i = 0; i < current_node->label; ++i) {
             uint8_t adj_pos = adjacent_positions[i];
+            graph_node_t* adj_node = nodes[adj_pos];
             if (visited[adj_pos]) {
                 // if not current_node in nodes[adj_pos]->adjacent_list, add it
-                graph_node_t* adj_node = nodes[adj_pos];
+
                 bool found = false;
-                for (uint8_t j = 0; j < adj_node->label; ++j) {
-                    if (adj_node->adjacent_list[j] == current_node) {
+                for (uint8_t j = 0; j < adjacent_list_lengths[adj_pos]; ++j) {
+                    if (adj_node->adjacent_list[j] != NULL && adj_node->adjacent_list[j] == current_node) {
                         found = true;
                         break;
                     }
@@ -156,9 +158,7 @@ void visitNode(graph_node_t* current_node,
                 if (!found) {
                     current_node->adjacent_list[adjacent_list_lengths[pos]++] = adj_node;
                 }
-            } else {
-                graph_node_t* adj_node = nodes[adj_pos];
-                
+            } else {                
                 current_node->adjacent_list[adjacent_list_lengths[pos]++] = adj_node;
                 visitNode(adj_node, adj_pos, nodes, visited, 
                     adjacent_list_lengths, adjacency_matrix, labels);
@@ -168,34 +168,20 @@ void visitNode(graph_node_t* current_node,
         free(adjacent_positions);
     }
 
-uint8_t* getAdjacentNodesPos(graph_node_t* current_node,
+uint8_t* getAdjacentNodes(graph_node_t* current_node,
     uint8_t pos,
     adjm_t adjacency_matrix,
     uint8_t labels[GRAPH_ORDER]) {
 
-    uint8_t* adjacent_labels = malloc(current_node->label * sizeof(uint8_t));
     uint8_t* adjacent_positions = malloc(current_node->label * sizeof(uint8_t));
     uint8_t length = 0;
 
     for (uint8_t i = 0; i < GRAPH_ORDER; ++i) {
         if (adjacency_matrix[pos][i]) {
-            if (length >= current_node->label) {
-                printf("ERROR: More adjacent nodes found than expected for node with label %d\n", current_node->label);
-            }
             adjacent_positions[length] = i;
-            adjacent_labels[length] = labels[i];
             length++;
         }
     }
-
-    uint8_t* sorted_idx = malloc(length * sizeof(uint8_t));
-    bubble_sort(adjacent_labels, length, sorted_idx); // Sort the adjacent labels for consistency
-    for (uint8_t i = 0; i < length; ++i) {
-        adjacent_positions[i] = adjacent_positions[sorted_idx[i]];
-    }
-
-    free(sorted_idx);
-    free(adjacent_labels);
 
     return adjacent_positions;
 }

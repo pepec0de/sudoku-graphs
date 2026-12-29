@@ -32,7 +32,6 @@ uint8_t* getLabelNodePositions(uint8_t label, uint8_t labels[GRAPH_ORDER]);
 uint8_t* getAdjacentNodes(graph_node_t* current_node,
     uint8_t pos,
     adjm_t adjacency_matrix,
-    uint8_t* adjacent_positions,
     uint8_t labels[GRAPH_ORDER]);
 
 #endif // GRAPH_T_H
