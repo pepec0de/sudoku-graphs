@@ -61,18 +61,24 @@ AdjSet_t* graph_search(bool verbose) {
     return adj_set;
 }
 
-void test_build_graph() {
-    AdjSet_t* adj_set = graph_search(false);
-
-    printGraph(adj_set->solutions[2], adj_set);
-    graph_t* graph = buildGraph(adj_set->solutions[2], adj_set->labels);
+void build_graph(uint8_t idx, AdjSet_t* adj_set) {
+    printf("Building graph %d with adj matrix:\n", idx);
+    printGraph(adj_set->solutions[idx], adj_set);
+    graph_t* graph = buildGraph(adj_set->solutions[idx], adj_set->labels);
     printf("Finish building graph\n");
     printGraphTest(graph);
     freeGraph(graph);
     graph = NULL;
+}
 
-    free(adj_set->solutions);
-    free(adj_set);
+void test_build_graph() {
+    AdjSet_t* adj_set = graph_search(false);
+
+    uint8_t idx = 0;
+    while (idx <= 26) {
+        build_graph(idx, adj_set);
+        idx++;
+    }
 }
 
 int main() {
