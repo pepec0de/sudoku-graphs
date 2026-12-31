@@ -12,10 +12,13 @@ Graph structures based on sudoku's concepts.
 * ~~Add code for graphical plots of graphs using GraphViz lib (Python script)~~.
 * ~~Add in AdjSet_t struct k_bits vector to optimize algorithm~~.
 * Code hashCode func to check isomorphism between graphs.
-  * Improve compareEqualSet (isomorphism) function.
+  * ~~Improve compareEqualSet (isomorphism) function~~.
+  * Test hashCode function.
+* Test compareGraphs function (in N=3 works, in N=4?? ).
 * Remove defines (make everything dynamic).
 * Join Bruteforce Search and Sets Search folder.
-* Code test functions.
+* Code test functions (searchGraphs tests, build_graph tests).
+* Implement planarity check functions (Kuratowski theorem).
 
 ## List of ideas
 
