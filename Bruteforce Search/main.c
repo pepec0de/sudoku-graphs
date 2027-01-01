@@ -42,7 +42,7 @@ AdjSet_t* graph_search(bool verbose) {
 
     cleanAdjm(adjm);
     printSudoku(sudoku0);
-    printGraph(adjm, adj_set);
+    printAdjm(adjm, adj_set);
 
     searchGraphs(adjm, adj_set, 0, verbose);
 
@@ -63,7 +63,7 @@ AdjSet_t* graph_search(bool verbose) {
 
 void build_graph(uint8_t idx, AdjSet_t* adj_set) {
     printf("Building graph %d with adj matrix:\n", idx);
-    printGraph(adj_set->solutions[idx], adj_set);
+    printAdjm(adj_set->solutions[idx], adj_set);
     graph_t* graph = buildGraph(adj_set->solutions[idx], adj_set->labels);
     printf("Finish building graph\n");
     printGraphTest(graph);
@@ -100,7 +100,7 @@ int defined_sudoku_graph_search() {
 
     cleanAdjm(adjm);
     printSudoku(sudoku);
-    printGraph(adjm, adj_set);
+    printAdjm(adjm, adj_set);
 
     searchGraphs(adjm, adj_set, 0, verbose);
 

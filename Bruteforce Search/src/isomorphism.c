@@ -71,7 +71,7 @@ int_set_t compareEqualSet(AdjSet_t* adj_set) {
         if (is_unique) {
             ++n_uniques;
             printf("Unique %d (adj_set position %d), hashCode = %ld\n", n_uniques, i, hashCode(adj_set, i));
-            printGraph(adj_set->solutions[i], adj_set);
+            printAdjm(adj_set->solutions[i], adj_set);
         }
     }
 

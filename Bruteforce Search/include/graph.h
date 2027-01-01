@@ -21,7 +21,7 @@ void search_ordered_fill(AdjSet_t* adj_set, bool verbose);
 void __search_ordered_fill(adjm_t graph, AdjSet_t* adj_set, uint8_t* sorted_idxs, uint8_t idx, bool verbose);
 void apply_binary_seq(adjm_t graph, AdjSet_t* adj_set, bool* bin_seq, uint8_t idx);
 void set(adjm_t graph, uint8_t i, uint8_t j, bool x);
-void printGraph(adjm_t graph, AdjSet_t* graph_data);
+void printAdjm(adjm_t graph, AdjSet_t* graph_data);
 void cleanAdjm(adjm_t a1);
 void printJson(AdjSet_t* adj_set);
 void printGraphJson(adjm_t graph, AdjSet_t* adj_set, int_set_t idx);

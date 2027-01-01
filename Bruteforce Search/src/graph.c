@@ -99,7 +99,7 @@ void searchGraphs(adjm_t graph, AdjSet_t* adj_set, uint8_t start, bool verbose) 
         if (verbose) {
             if (N == 3 || (N > 3 && adj_set->n_solutions % 1000 == 0))
                 printf("[VERBOSE] GRAPH %d\n", adj_set->n_solutions);
-            if (N == 3) printGraph(graph, adj_set);
+            if (N == 3) printAdjm(graph, adj_set);
         }
 
         memcpy(adj_set->solutions[adj_set->n_solutions++], graph, sizeof(adjm_t));
@@ -179,7 +179,7 @@ void set(adjm_t graph, uint8_t i, uint8_t j, bool x) {
     graph[j][i] = x;
 }
 
-void printGraph(adjm_t graph, AdjSet_t* adj_set) {
+void printAdjm(adjm_t graph, AdjSet_t* adj_set) {
     // Cabecera con los valores
     printf("         ");
     for (int i = 0; i < GRAPH_ORDER; i++) {
