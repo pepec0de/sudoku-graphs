@@ -77,7 +77,6 @@ void printGraphTest(const graph_t* graph) {
 }
 
 graph_t* buildGraph(adjm_t adjacency_matrix, uint8_t labels[GRAPH_ORDER]) {
-    printf("Building graph...\n");
     graph_t* graph = malloc(sizeof(graph_t));
     if (!graph) 
         return NULL;
@@ -92,11 +91,11 @@ graph_t* buildGraph(adjm_t adjacency_matrix, uint8_t labels[GRAPH_ORDER]) {
     for (uint8_t i = 0; i < GRAPH_ORDER; ++i)
         visited[i] = false;
     // Nodos que va a tener el grafo 
-    graph_node_t** nodes = malloc(GRAPH_ORDER * sizeof(graph_node_t*));
+    graph->nodes = malloc(GRAPH_ORDER * sizeof(graph_node_t*));
     for (uint8_t i = 0; i < GRAPH_ORDER; ++i) {
-        nodes[i] = malloc(sizeof(graph_node_t));
-        nodes[i]->label = labels[i];
-        nodes[i]->adjacent_list = NULL;
+        graph->nodes[i] = malloc(sizeof(graph_node_t));
+        graph->nodes[i]->label = labels[i];
+        graph->nodes[i]->adjacent_list = NULL;
     }
     // Lista de longitudes de listas de adyacencia para cada nodo
     uint8_t* adjacent_list_lengths = malloc(GRAPH_ORDER * sizeof(uint8_t));
@@ -108,14 +107,13 @@ graph_t* buildGraph(adjm_t adjacency_matrix, uint8_t labels[GRAPH_ORDER]) {
         if (visited[node_pos])
             continue;
         
-        graph_node_t* root_node = nodes[node_pos];
-        visitNode(root_node, node_pos, nodes, visited, adjacent_list_lengths, adjacency_matrix, labels);
+        graph_node_t* root_node = graph->nodes[node_pos];
+        visitNode(root_node, node_pos, graph->nodes, visited, adjacent_list_lengths, adjacency_matrix, labels);
 
         graph->root_nodes[graph->n_roots++] = root_node;
     }
 
     free(visited);
-    graph->nodes = nodes;
     free(adjacent_list_lengths);
     
     return graph;
@@ -140,15 +138,14 @@ void visitNode(graph_node_t* current_node,
             for (uint8_t i = 0; i < current_node->label; ++i)
                 current_node->adjacent_list[i] = NULL;
         }
-        uint8_t* adjacent_positions = getAdjacentNodes(current_node, pos, adjacency_matrix, labels);
+        uint8_t* adjacent_positions = getAdjacentNodes(current_node, pos, adjacency_matrix);
 
         for (uint8_t i = 0; i < current_node->label; ++i) {
             uint8_t adj_pos = adjacent_positions[i];
             graph_node_t* adj_node = nodes[adj_pos];
             if (visited[adj_pos]) {
-                // if not current_node in nodes[adj_pos]->adjacent_list, add it
-
                 bool found = false;
+                // Check if current node is already in the adjacent list of the adjacent node
                 for (uint8_t j = 0; j < adjacent_list_lengths[adj_pos]; ++j) {
                     if (adj_node->adjacent_list[j] != NULL && adj_node->adjacent_list[j] == current_node) {
                         found = true;
@@ -156,6 +153,10 @@ void visitNode(graph_node_t* current_node,
                     }
                 }
                 if (!found) {
+                    /*
+                    if current adjacent node is visited and current node 
+                    is not in its adjacent list, then add it
+                    */
                     current_node->adjacent_list[adjacent_list_lengths[pos]++] = adj_node;
                 }
             } else {                
@@ -168,10 +169,7 @@ void visitNode(graph_node_t* current_node,
         free(adjacent_positions);
     }
 
-uint8_t* getAdjacentNodes(graph_node_t* current_node,
-    uint8_t pos,
-    adjm_t adjacency_matrix,
-    uint8_t labels[GRAPH_ORDER]) {
+uint8_t* getAdjacentNodes(graph_node_t* current_node, uint8_t pos, adjm_t adjacency_matrix) {
 
     uint8_t* adjacent_positions = malloc(current_node->label * sizeof(uint8_t));
     uint8_t length = 0;
