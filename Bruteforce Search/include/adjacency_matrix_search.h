@@ -16,6 +16,7 @@ typedef struct {
 } AdjSet_t;
 
 AdjSet_t* init_adjacency_set(sudoku_t sudoku);
+void freeAdjSet(AdjSet_t* adj_set);
 void searchGraphs(adjm_t graph, AdjSet_t* adj_set, uint8_t start, bool verbose);
 void search_ordered_fill(AdjSet_t* adj_set, bool verbose);
 void __search_ordered_fill(adjm_t graph, AdjSet_t* adj_set, uint8_t* sorted_idxs, uint8_t idx, bool verbose);

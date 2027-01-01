@@ -27,6 +27,16 @@ AdjSet_t* init_adjacency_set(sudoku_t sudoku) {
     return adj_set;
 }
 
+void freeAdjSet(AdjSet_t* adj_set) {
+    if (adj_set == NULL)
+        return;
+
+    if (adj_set->solutions != NULL)
+        free(adj_set->solutions);
+
+    free(adj_set);
+}
+
 void cleanAdjm(adjm_t a1) {
     for (uint8_t i = 0; i < GRAPH_ORDER; ++i)
         for (uint8_t j = 0; j < GRAPH_ORDER; ++j)
