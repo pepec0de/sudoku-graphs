@@ -1,7 +1,7 @@
 #ifndef ISOMORPHISM_H
 #define ISOMORPHISM_H
 
-#include <graph.h>
+#include <adjacency_matrix_search.h>
 
 int_set_t compareSet(AdjSet_t* adj_set);
 bool areEqualAdjm(adjm_t a1, adjm_t a2);

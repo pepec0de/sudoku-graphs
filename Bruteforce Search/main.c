@@ -1,5 +1,5 @@
 #include <sudokugen.h>
-#include <graph.h>
+#include <adjacency_matrix_search.h>
 #include <bitfield.h>
 #include <isomorphism.h>
 #include <graph_t.h>
@@ -37,7 +37,7 @@ AdjSet_t* graph_search(bool verbose) {
 
     generate_sudoku(sudoku0, verbose);
 
-    AdjSet_t* adj_set = initGraph(sudoku0);
+    AdjSet_t* adj_set = init_adjacency_set(sudoku0);
     adjm_t adjm;
 
     cleanAdjm(adjm);
@@ -95,7 +95,7 @@ int defined_sudoku_graph_search() {
     sudoku_t sudoku = {{3,3,3}, {2,2,2}, {1,1,1}};
     //sudoku_t sudoku4 = {{4,4,4,4}, {3,3,3,3}, {2,2,2,2}, {1,1,1,1}};
 
-    AdjSet_t* adj_set = initGraph(sudoku);
+    AdjSet_t* adj_set = init_adjacency_set(sudoku);
     adjm_t adjm;
 
     cleanAdjm(adjm);

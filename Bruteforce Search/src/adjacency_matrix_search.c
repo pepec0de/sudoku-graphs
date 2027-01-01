@@ -1,6 +1,6 @@
-#include <graph.h>
+#include <adjacency_matrix_search.h>
 
-AdjSet_t* initGraph(sudoku_t sudoku) {
+AdjSet_t* init_adjacency_set(sudoku_t sudoku) {
     AdjSet_t* adj_set = malloc(sizeof(AdjSet_t));
 
     memcpy(adj_set->sudoku, sudoku, sizeof(sudoku_t));

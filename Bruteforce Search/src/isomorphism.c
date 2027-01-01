@@ -1,5 +1,4 @@
 #include <isomorphism.h>
-#include <graph.h>
 
 int_set_t compareSet(AdjSet_t* adj_set) {
     int_set_t n_uniques = 0;
