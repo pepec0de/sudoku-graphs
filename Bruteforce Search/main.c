@@ -48,16 +48,6 @@ AdjSet_t* graph_search(bool verbose) {
 
     printf("\n\nN GRAPHS = %d\n\n", adj_set->n_solutions);
 
-    printf("##########################################\n\nCOMPARE\n\n");
-    printf("N UNIQUES = %d\n\n", compareSet(adj_set));
-
-
-    int_set_t uniques = compareEqualSet(adj_set);
-
-    printf("\n\nN UNIQUE GRAPHS!!!! = %d\n\n", uniques);
-
-    //printJson(adj_set);
-
     return adj_set;
 }
 
@@ -79,10 +69,35 @@ void test_build_graph() {
         build_graph(idx, adj_set);
         idx++;
     }
+
+    freeAdjSet(adj_set);
+}
+
+void isomorphism_test() {
+    AdjSet_t* adj_set = graph_search(false);
+
+    printf("##########################################\n\nCOMPARE\n\n##########################################\n\n");
+
+    //int_set_t n_uniques_by_adjm = compareSet_by_adjacency_matrix(adj_set);
+    //printf("N UNIQUES BY ADJACENCY MATRIX = %d\n\n", n_uniques_by_adjm);
+    
+    IndexSet_t* uniques_by_graphs = compareSet_by_graph(adj_set);
+    printf("N UNIQUES BY ISOMORPHISM = %d\n\n", uniques_by_graphs->n_uniques);
+
+    uint64_t* hashes = malloc(uniques_by_graphs->n_uniques * sizeof(uint64_t));
+    for (int_set_t i = 0; i < uniques_by_graphs->n_uniques; ++i) {
+        hashes[i] = hashCode(adj_set, uniques_by_graphs->indices[i]);
+        printf("Hash for unique graph %d (index %d): %ld\n", i, uniques_by_graphs->indices[i], hashes[i]);
+    }
+
+    free(hashes);
+    freeIndexSet(uniques_by_graphs);
+    
+    freeAdjSet(adj_set);
 }
 
 int main() {
-    test_build_graph();
+    isomorphism_test();
     return 0;
 }
 
@@ -106,16 +121,7 @@ int defined_sudoku_graph_search() {
 
     printf("\n\nN GRAPHS = %d\n\n", adj_set->n_solutions);
 
-    printf("##########################################\n\nCOMPARE\n\n");
-    //printf("N UNIQUES = %d\n\n", compareSet(adj_set));
-
-
-    int_set_t uniques = compareEqualSet(adj_set);
-
-    printf("\n\nN UNIQUE GRAPHS!!!! = %d\n\n", uniques);
-
-    free(adj_set->solutions);
-    free(adj_set);
+    freeAdjSet(adj_set);
 
     return 0;
 }

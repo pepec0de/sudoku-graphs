@@ -1,6 +1,45 @@
 #include <isomorphism.h>
 
-int_set_t compareSet(AdjSet_t* adj_set) {
+IndexSet_t* initIndexSet(int_set_t size) {
+    IndexSet_t* index_set = malloc(sizeof(IndexSet_t));
+    index_set->indices = malloc(size * sizeof(uint8_t));
+    index_set->n_uniques = 0;
+    index_set->size = size;
+    return index_set;
+}
+
+void freeIndexSet(IndexSet_t* index_set) {
+    if (index_set == NULL)
+        return;
+
+    if (index_set->indices != NULL)
+        free(index_set->indices);
+
+    free(index_set);
+}
+
+uint64_t hashCode(AdjSet_t* adj_set, int_set_t idx) {
+    uint64_t code = 1;
+    adjm_t graph;
+    memcpy(graph, adj_set->solutions[idx], sizeof(adjm_t));
+    uint64_t edge_mult;
+    // TODO: code hashCode func to check isomorphism between graphs
+    for (uint8_t i = 0; i < GRAPH_ORDER; ++i) {
+        edge_mult = 1;
+        for (uint8_t j = 0; j < GRAPH_ORDER; ++j) {
+            if (graph[i][j])
+                edge_mult *= (adj_set->labels[j]); // or edge_mult = += (adj_set->labels[j])
+        }
+        // original idea: 
+        //code += edge_mult; | edge_mult = 0; 
+        //better:
+        code += edge_mult;
+    }
+    
+    return code;
+}
+
+int_set_t compareSet_by_adjacency_matrix(AdjSet_t* adj_set) {
     int_set_t n_uniques = 0;
     bool is_unique;
 
@@ -30,51 +69,25 @@ bool areEqualAdjm(adjm_t a1, adjm_t a2) {
     return true;
 }
 
-uint64_t hashCode(AdjSet_t* adj_set, int_set_t idx) {
-    uint64_t code = 1;
-    adjm_t graph;
-    memcpy(graph, adj_set->solutions[idx], sizeof(adjm_t));
-    uint64_t edge_mult;
-    // TODO: code hashCode func to check isomorphism between graphs
-    for (uint8_t i = 0; i < GRAPH_ORDER; ++i) {
-        edge_mult = 1;
-        for (uint8_t j = 0; j < GRAPH_ORDER; ++j) {
-            if (graph[i][j])
-                edge_mult *= (adj_set->labels[j]); // or edge_mult = += (adj_set->labels[j])
-        }
-        // original idea: 
-        //code += edge_mult; | edge_mult = 0; 
-        //better:
-        code += edge_mult;
-    }
-    
-    return code;
-}
-
 // Check isomorphism between graphs
-int_set_t compareEqualSet(AdjSet_t* adj_set) {
-    int_set_t n_uniques = 0;//, hash_i, hash_j;
+IndexSet_t* compareSet_by_graph(AdjSet_t* adj_set) {
+    IndexSet_t* index_set = initIndexSet(adj_set->n_solutions);
     bool is_unique;
 
     for (int_set_t i = 0; i < adj_set->n_solutions; ++i) {
         is_unique = true;
 
         for (int_set_t j = 0; j < i; ++j) {
-            
             if (areEqualGraph(adj_set, i, j)) {
-                printf("NOT UNIQUES (areEqualGraph) %d == %d, hashCodes: %ld == %ld\n", i, j, hashCode(adj_set, i), hashCode(adj_set, j));
                 is_unique = false;
                 break;
             }
         }
-        if (is_unique) {
-            ++n_uniques;
-            printf("Unique %d (adj_set position %d), hashCode = %ld\n", n_uniques, i, hashCode(adj_set, i));
-            printAdjm(adj_set->solutions[i], adj_set);
-        }
+        if (is_unique)
+            index_set->indices[index_set->n_uniques++] = i;
     }
 
-    return n_uniques;
+    return index_set;
 }
 
 void take_mat_at(uint8_t curr_etiqueta, AdjSet_t* adj_set, uint8_t matriz[N][N], adjm_t a1) {
