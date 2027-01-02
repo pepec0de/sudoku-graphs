@@ -19,15 +19,18 @@ void freeIndexSet(IndexSet_t* index_set) {
 }
 
 uint64_t hashCode(AdjSet_t* adj_set, int_set_t idx) {
+    return hashCodeAdjm(adj_set, adj_set->solutions[idx]);
+}
+
+uint64_t hashCodeAdjm(AdjSet_t* adj_set, adjm_t adjm) {
     uint64_t code = 1;
-    adjm_t graph;
-    memcpy(graph, adj_set->solutions[idx], sizeof(adjm_t));
+    
     uint64_t edge_mult;
     // TODO: code hashCode func to check isomorphism between graphs
     for (uint8_t i = 0; i < GRAPH_ORDER; ++i) {
         edge_mult = 1;
         for (uint8_t j = 0; j < GRAPH_ORDER; ++j) {
-            if (graph[i][j])
+            if (adjm[i][j])
                 edge_mult *= (adj_set->labels[j]); // or edge_mult = += (adj_set->labels[j])
         }
         // original idea: 
@@ -189,6 +192,25 @@ bool areEqualGraph(AdjSet_t* adj_set, int_set_t idx1, int_set_t idx2) {
             printf("\n");
         }
         */
+
+        if (!equal)
+            return false;
+    }
+
+    return true;
+}
+
+bool _areEqualGraph(AdjSet_t* adj_set, adjm_t a1, adjm_t a2) {
+    bool equal;
+
+    uint8_t matriz1[N][N], matriz2[N][N];
+
+    for (uint8_t curr_etiqueta = 1; curr_etiqueta <= N; ++curr_etiqueta) {
+
+        take_mat_at(curr_etiqueta, adj_set, matriz1, a1);
+        take_mat_at(curr_etiqueta, adj_set, matriz2, a2);
+
+        equal = areEqualEdges(matriz1, matriz2);
 
         if (!equal)
             return false;

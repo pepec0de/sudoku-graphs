@@ -26,5 +26,6 @@ void printAdjm(adjm_t graph, AdjSet_t* graph_data);
 void cleanAdjm(adjm_t a1);
 void printJson(AdjSet_t* adj_set);
 void printGraphJson(adjm_t graph, AdjSet_t* adj_set, int_set_t idx);
+bool isComplete(adjm_t graph, AdjSet_t* adj_set);
 
 #endif

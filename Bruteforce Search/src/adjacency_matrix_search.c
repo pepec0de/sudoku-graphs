@@ -190,6 +190,9 @@ void set(adjm_t graph, uint8_t i, uint8_t j, bool x) {
 }
 
 void printAdjm(adjm_t graph, AdjSet_t* adj_set) {
+    if (adj_set == NULL)
+        return;
+    
     // Cabecera con los valores
     printf("         ");
     for (int i = 0; i < GRAPH_ORDER; i++) {
@@ -293,4 +296,23 @@ void search_ordered_fill(AdjSet_t* adj_set, bool verbose) {
 
 void __search_ordered_fill(adjm_t graph, AdjSet_t* adj_set, uint8_t* sorted_idxs, uint8_t idx, bool verbose) {
 
+}
+
+bool isComplete(adjm_t graph, AdjSet_t* adj_set) {
+    bool grafoCompleto = true;
+    uint8_t n_ones;
+
+    for (uint8_t i = 0; i < GRAPH_ORDER; ++i) {
+        n_ones = 0;
+        for (uint8_t j = 0; j < GRAPH_ORDER; ++j) {
+            n_ones += graph[i][j]; // = if (graph[i][j]) ++n_ones;
+        }
+
+        // Comprobacion grafo incompleto
+        if (adj_set->labels[i] != n_ones) {
+            grafoCompleto = false;
+            break;
+        }
+    }
+    return grafoCompleto;
 }
